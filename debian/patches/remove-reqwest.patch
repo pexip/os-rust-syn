@@ -1,81 +1,94 @@
 --- a/Cargo.toml
 +++ b/Cargo.toml
-@@ -92,5 +92,5 @@
+@@ -227,9 +227,9 @@ version = "1"
+ [dev-dependencies.termcolor]
+ version = "1"
  
--[[test]]
--name = "test_round_trip"
--path = "tests/test_round_trip.rs"
-+#[[test]]
-+#name = "test_round_trip"
-+#path = "tests/test_round_trip.rs"
- 
-@@ -168,5 +168,5 @@
- 
--[[test]]
--name = "test_precedence"
--path = "tests/test_precedence.rs"
-+#[[test]]
-+#name = "test_precedence"
-+#path = "tests/test_precedence.rs"
- 
-@@ -219,5 +219,5 @@
- 
--[dev-dependencies.reqwest]
--version = "0.12"
+-[target."cfg(not(miri))".dev-dependencies.reqwest]
+-version = "0.13"
 -features = ["blocking"]
-+#[dev-dependencies.reqwest]
-+#version = "0.12"
++#[target."cfg(not(miri))".dev-dependencies.reqwest]
++#version = "0.13"
 +#features = ["blocking"]
  
---- a/tests/repo/mod.rs
-+++ b/tests/repo/mod.rs
-@@ -387,2 +387,3 @@
- pub fn clone_rust() {
-+    return;
-     let needs_clone = match fs::read_to_string("tests/rust/COMMIT") {
-@@ -432,3 +433,3 @@
- fn download_and_unpack() -> Result<()> {
--    let url = format!(
-+    /*let url = format!(
-         "https://github.com/rust-lang/rust/archive/{}.tar.gz",
-@@ -458,3 +459,3 @@
- 
--    fs::write("tests/rust/COMMIT", REVISION)?;
-+    fs::write("tests/rust/COMMIT", REVISION)?;*/
-     Ok(())
---- a/tests/test_precedence.rs
-+++ b/tests/test_precedence.rs
-@@ -57,3 +57,3 @@
- 
--#[test]
-+//#[test]
- fn test_rustc_precedence() {
---- a/tests/test_round_trip.rs
-+++ b/tests/test_round_trip.rs
-@@ -50,3 +50,3 @@
- 
--#[test]
-+//#[test]
- fn test_round_trip() {
+ [target."cfg(not(miri))".dev-dependencies.walkdir]
+ version = "2.3.2"
 --- a/benches/file.rs
 +++ b/benches/file.rs
-@@ -1 +1,2 @@
+@@ -1,3 +1,4 @@
 +/*
  // $ cargo bench --features full,test --bench file
-@@ -56,2 +57,2 @@
+ 
+ #![feature(rustc_private, test)]
+@@ -56,4 +57,4 @@ fn create_token_buffer(b: &mut Bencher)
+ fn parse_file(b: &mut Bencher) {
+     let tokens = get_tokens();
      b.iter(|| syn::parse2::<syn::File>(tokens.clone()));
 -}
 +}*/
 --- a/benches/rust.rs
 +++ b/benches/rust.rs
-@@ -1 +1,5 @@
+@@ -1,3 +1,7 @@
 +fn main() {
 +    eprintln!("Debian: this bench is disabled due to dependency on reqwest.\n\
 +    To run it, please unapply debian/patches/remove-reqwest.patch.");
 +/*
  // $ cargo bench --features full,test --bench rust
-@@ -180,3 +184,3 @@
+ //
+ // Syn only, useful for profiling:
+@@ -185,5 +189,5 @@ fn main() {
+             elapsed.subsec_millis(),
+         );
      }
 -    eprintln!();
 +    eprintln!();*/
  }
+--- a/tests/repo/mod.rs
++++ b/tests/repo/mod.rs
+@@ -714,6 +714,7 @@ pub fn rayon_init() {
+ }
+ 
+ pub fn clone_rust() {
++    return;
+     let needs_clone = match fs::read_to_string("tests/rust/COMMIT") {
+         Err(_) => true,
+         Ok(contents) => contents.trim() != REVISION,
+@@ -758,7 +759,7 @@ pub fn clone_rust() {
+     }
+ }
+ 
+-fn download_and_unpack() -> Result<()> {
++fn download_and_unpack() -> Result<()> { /*
+     let url = format!("https://github.com/rust-lang/rust/archive/{REVISION}.tar.gz");
+     errorf!("downloading {url}\n");
+ 
+@@ -784,6 +785,6 @@ fn download_and_unpack() -> Result<()> {
+         entry.unpack(&out)?;
+     }
+ 
+-    fs::write("tests/rust/COMMIT", REVISION)?;
++    fs::write("tests/rust/COMMIT", REVISION)?;*/
+     Ok(())
+ }
+--- a/tests/test_precedence.rs
++++ b/tests/test_precedence.rs
+@@ -60,7 +60,7 @@ mod repo;
+ #[path = "../src/scan_expr.rs"]
+ mod scan_expr;
+ 
+-#[test]
++//#[test]
+ fn test_rustc_precedence() {
+     repo::rayon_init();
+     repo::clone_rust();
+--- a/tests/test_round_trip.rs
++++ b/tests/test_round_trip.rs
+@@ -51,7 +51,7 @@ mod macros;
+ mod common;
+ mod repo;
+ 
+-#[test]
++//#[test]
+ fn test_round_trip() {
+     repo::rayon_init();
+     repo::clone_rust();

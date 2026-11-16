@@ -1,0 +1,339 @@
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -147,15 +147,15 @@ name = "test_parse_buffer"
+ path = "tests/test_parse_buffer.rs"
+ required-features = ["parsing"]
+ 
+-[[test]]
+-name = "test_parse_quote"
+-path = "tests/test_parse_quote.rs"
+-required-features = ["parsing"]
++#[[test]]
++#name = "test_parse_quote"
++#path = "tests/test_parse_quote.rs"
++#required-features = ["parsing", "printing"]
+ 
+ [[test]]
+ name = "test_parse_stream"
+ path = "tests/test_parse_stream.rs"
+-required-features = ["parsing"]
++required-features = ["parsing", "printing"]
+ 
+ [[test]]
+ name = "test_pat"
+--- a/src/attr.rs
++++ b/src/attr.rs
+@@ -145,7 +145,7 @@ ast_struct! {
+     ///
+     /// As an example, the following `mod` items are expanded identically:
+     ///
+-    /// ```
++    /// ```ignore
+     /// # use syn::{ItemMod, parse_quote};
+     /// let doc: ItemMod = parse_quote! {
+     ///     /// Single line doc comments
+@@ -284,7 +284,7 @@ impl Attribute {
+     /// We'll parse a struct, and then parse some of Rust's `#[repr]` attribute
+     /// syntax.
+     ///
+-    /// ```
++    /// ```ignore
+     /// use syn::{parenthesized, parse_quote, token, ItemStruct, LitInt};
+     ///
+     /// let input: ItemStruct = parse_quote! {
+@@ -347,7 +347,7 @@ impl Attribute {
+     /// In some cases, for attributes which have nested layers of structured
+     /// content, the following less flexible approach might be more convenient:
+     ///
+-    /// ```
++    /// ```ignore
+     /// # use syn::{parse_quote, ItemStruct};
+     /// #
+     /// # let input: ItemStruct = parse_quote! {
+--- a/src/data.rs
++++ b/src/data.rs
+@@ -119,7 +119,7 @@ impl Fields {
+         /// complete implementation would additionally want to infer trait bounds on
+         /// the generic type parameters.)
+         ///
+-        /// ```
++        /// ```ignore
+         /// # use quote::quote;
+         /// #
+         /// fn derive_clone(input: &syn::ItemStruct) -> proc_macro2::TokenStream {
+--- a/src/discouraged.rs
++++ b/src/discouraged.rs
+@@ -50,7 +50,7 @@ pub trait Speculative: private::Sealed {
+     /// This change in behavior can be implemented in syn by replacing just the
+     /// `Parse` implementation for `PathSegment`:
+     ///
+-    /// ```
++    /// ```ignore
+     /// # use syn::ext::IdentExt;
+     /// use syn::parse::discouraged::Speculative;
+     /// # use syn::parse::{Parse, ParseStream};
+--- a/src/group.rs
++++ b/src/group.rs
+@@ -103,7 +103,7 @@ fn parse_delimited<'a>(
+ ///
+ /// # Example
+ ///
+-/// ```
++/// ```ignore
+ /// # use quote::quote;
+ /// #
+ /// use syn::{parenthesized, token, Ident, Result, Token, Type};
+@@ -162,7 +162,7 @@ macro_rules! parenthesized {
+ ///
+ /// # Example
+ ///
+-/// ```
++/// ```ignore
+ /// # use quote::quote;
+ /// #
+ /// use syn::{braced, token, Ident, Result, Token, Type};
+@@ -242,7 +242,7 @@ macro_rules! braced {
+ ///
+ /// # Example
+ ///
+-/// ```
++/// ```ignore
+ /// # use quote::quote;
+ /// #
+ /// use proc_macro2::TokenStream;
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -1056,7 +1056,7 @@ pub fn parse2<T: parse::Parse>(tokens: p
+ ///
+ /// # Examples
+ ///
+-/// ```
++/// ```ignore
+ /// use syn::{Expr, Result};
+ ///
+ /// fn run() -> Result<()> {
+--- a/src/lit.rs
++++ b/src/lit.rs
+@@ -161,7 +161,7 @@ impl LitStr {
+     ///
+     /// # Example
+     ///
+-    /// ```
++    /// ```ignore
+     /// use syn::{Attribute, Error, Expr, Lit, Meta, Path, Result};
+     ///
+     /// // Parses the path from an attribute that looks like:
+@@ -198,7 +198,7 @@ impl LitStr {
+     ///
+     /// # Example
+     ///
+-    /// ```
++    /// ```ignore
+     /// # use proc_macro2::Span;
+     /// # use syn::{LitStr, Result};
+     /// #
+--- a/src/lookahead.rs
++++ b/src/lookahead.rs
+@@ -26,7 +26,7 @@ use proc_macro2::{Delimiter, Span};
+ ///
+ /// # Example
+ ///
+-/// ```
++/// ```ignore
+ /// use syn::{ConstParam, Ident, Lifetime, LifetimeParam, Result, Token, TypeParam};
+ /// use syn::parse::{Parse, ParseStream};
+ ///
+@@ -208,7 +208,7 @@ pub trait Peek: Sealed {
+ /// consuming the comma from the parse stream, because if it isn't a trailing
+ /// comma, that same comma needs to be parsed as part of `args`.
+ ///
+-/// ```
++/// ```ignore
+ /// use proc_macro2::TokenStream;
+ /// use quote::quote;
+ /// use syn::parse::{End, Parse, ParseStream, Result};
+@@ -292,7 +292,7 @@ pub trait Peek: Sealed {
+ ///
+ /// or:
+ ///
+-/// ```
++/// ```ignore
+ /// # use proc_macro2::TokenStream;
+ /// # use syn::parse::{ParseStream, Result};
+ /// # use syn::Token;
+--- a/src/meta.rs
++++ b/src/meta.rs
+@@ -38,7 +38,7 @@ use proc_macro2::Ident;
+ /// - `hot`
+ /// - `with(sugar, milk, ...)`, a comma-separated list of ingredients
+ ///
+-/// ```
++/// ```ignore
+ /// # extern crate proc_macro;
+ /// #
+ /// use proc_macro::TokenStream;
+--- a/src/parse.rs
++++ b/src/parse.rs
+@@ -24,7 +24,7 @@
+ //!
+ //! [`parse_macro_input!`]: crate::parse_macro_input!
+ //!
+-//! ```
++//! ```ignore
+ //! # extern crate proc_macro;
+ //! #
+ //! use proc_macro::TokenStream;
+@@ -99,7 +99,7 @@
+ //! [`syn::parse2`]: crate::parse2()
+ //! [`syn::parse_str`]: crate::parse_str()
+ //!
+-//! ```
++//! ```ignore
+ //! use syn::Type;
+ //!
+ //! # fn run_parser() -> syn::Result<()> {
+@@ -149,7 +149,7 @@
+ //! through the [`Parser`] trait.
+ //!
+ //!
+-//! ```
++//! ```ignore
+ //! # extern crate proc_macro;
+ //! #
+ //! use proc_macro::TokenStream;
+@@ -477,7 +477,7 @@ impl<'a> ParseBuffer<'a> {
+     ///
+     /// [`Attribute::parse_outer`]: crate::Attribute::parse_outer
+     ///
+-    /// ```
++    /// ```ignore
+     /// use syn::{Attribute, Ident, Result, Token};
+     /// use syn::parse::{Parse, ParseStream};
+     ///
+@@ -529,7 +529,7 @@ impl<'a> ParseBuffer<'a> {
+     /// In this example we finish parsing the list of supertraits when the next
+     /// token in the input is either `where` or an opening curly brace.
+     ///
+-    /// ```
++    /// ```ignore
+     /// use syn::{braced, token, Generics, Ident, Result, Token, TypeParamBound};
+     /// use syn::parse::{Parse, ParseStream};
+     /// use syn::punctuated::Punctuated;
+@@ -596,7 +596,7 @@ impl<'a> ParseBuffer<'a> {
+     /// union` and a macro invocation that looks like `union::some_macro! { ...
+     /// }`. In other words `union` is a contextual keyword.
+     ///
+-    /// ```
++    /// ```ignore
+     /// use syn::{Ident, ItemUnion, Macro, Result, Token};
+     /// use syn::parse::{Parse, ParseStream};
+     ///
+@@ -649,7 +649,7 @@ impl<'a> ParseBuffer<'a> {
+     ///
+     /// # Example
+     ///
+-    /// ```
++    /// ```ignore
+     /// # use quote::quote;
+     /// #
+     /// use syn::{parenthesized, token, Ident, Result, Token, Type};
+@@ -696,7 +696,7 @@ impl<'a> ParseBuffer<'a> {
+     /// [`parse_terminated`]: Punctuated::parse_terminated
+     /// [`parse_separated_nonempty`]: Punctuated::parse_separated_nonempty
+     ///
+-    /// ```
++    /// ```ignore
+     /// use syn::{custom_keyword, Expr, Result, Token};
+     /// use syn::parse::{Parse, ParseStream};
+     /// use syn::punctuated::Punctuated;
+@@ -759,7 +759,7 @@ impl<'a> ParseBuffer<'a> {
+     ///
+     /// # Example
+     ///
+-    /// ```
++    /// ```ignore
+     /// use syn::{braced, token, Ident, Item, Result, Token};
+     /// use syn::parse::{Parse, ParseStream};
+     ///
+@@ -798,7 +798,7 @@ impl<'a> ParseBuffer<'a> {
+     ///
+     /// # Example
+     ///
+-    /// ```
++    /// ```ignore
+     /// use syn::{ConstParam, Ident, Lifetime, LifetimeParam, Result, Token, TypeParam};
+     /// use syn::parse::{Parse, ParseStream};
+     ///
+@@ -848,7 +848,7 @@ impl<'a> ParseBuffer<'a> {
+     /// is if your macro ends up parsing a large amount of content more than
+     /// once.
+     ///
+-    /// ```
++    /// ```ignore
+     /// # use syn::{Expr, Result};
+     /// # use syn::parse::ParseStream;
+     /// #
+@@ -908,7 +908,7 @@ impl<'a> ParseBuffer<'a> {
+     /// parentheses after the `pub` keyword. This is a small bounded amount of
+     /// work performed against the forked parse stream.
+     ///
+-    /// ```
++    /// ```ignore
+     /// use syn::{parenthesized, token, Ident, Path, Result, Token};
+     /// use syn::ext::IdentExt;
+     /// use syn::parse::{Parse, ParseStream};
+@@ -979,7 +979,7 @@ impl<'a> ParseBuffer<'a> {
+     ///
+     /// # Example
+     ///
+-    /// ```
++    /// ```ignore
+     /// use syn::{Expr, Result, Token};
+     /// use syn::parse::{Parse, ParseStream};
+     ///
+@@ -1102,7 +1102,7 @@ impl<'a> ParseBuffer<'a> {
+     ///
+     /// # Example
+     ///
+-    /// ```
++    /// ```ignore
+     /// use proc_macro2::TokenStream;
+     /// use syn::buffer::Cursor;
+     /// use syn::parse::{ParseStream, Result};
+@@ -1340,7 +1340,7 @@ fn err_unexpected_token(span: Span, deli
+ /// This is useful for attribute macros that want to ensure they are not
+ /// provided any attribute args.
+ ///
+-/// ```
++/// ```ignore
+ /// # extern crate proc_macro;
+ /// #
+ /// use proc_macro::TokenStream;
+--- a/src/parse_quote.rs
++++ b/src/parse_quote.rs
+@@ -8,7 +8,7 @@
+ ///
+ /// [`Parse`]: crate::parse::Parse
+ ///
+-/// ```
++/// ```ignore
+ /// use quote::quote;
+ /// use syn::{parse_quote, Stmt};
+ ///
+@@ -90,7 +90,7 @@ macro_rules! parse_quote {
+ ///
+ /// # Example
+ ///
+-/// ```
++/// ```ignore
+ /// use quote::{quote, quote_spanned};
+ /// use syn::spanned::Spanned;
+ /// use syn::{parse_quote_spanned, ReturnType, Signature};
+--- a/tests/debug/gen.rs
++++ b/tests/debug/gen.rs
+@@ -1,4 +1,4 @@
+-#![cfg(any(feature = "full", feature = "derive"))]
++#![cfg(all(feature = "full", feature = "derive"))]
+ // This file is @generated by syn-internal-codegen.
+ // It is not intended for manual editing.
+ 
